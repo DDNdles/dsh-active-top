@@ -1,6 +1,6 @@
 {
   "name": "dsh-active-top",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Automatically float active conversations and their projects to the top of the DeepSeek Harness sidebar",
   "icon": "./icon.svg",
@@ -40,9 +40,7 @@
       "inject": [
         "@deepseek-ai/dsh-api-session-controller",
         "@deepseek-ai/dsh-api-workspace-controller",
-        "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-session",
-        "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-client-ui-workspace"
       ]
     }

@@ -36,7 +36,7 @@
 
 - **アクティブなプロジェクトを自動最上位表示**：DSH ネイティブの `workspaces.insertBefore` を使い、最小手数でアクティブなプロジェクトをサイドバー先頭へ移動（`workspace-tree` 階層表示でも親フォルダごと上位表示）。
 - **アクティブな会話を自動先頭表示**：「更新順」「手動順」およびグループ/ツリー/フラット一覧のすべてでアクティブな会話を最上位に配置し、元の更新時刻は変更しません。
-- **ネイティブ設定＆ドラッグ保護**：**設定 → アクティブ上位表示** から優先順位（実行中優先 / 現在の会話優先 / 実行中のみ）、自動展開、未読完了通知の上位表示、ピン留め優先を調整可能。ドラッグ中は自動並べ替えを一時停止します。
+- **ゼロ設定＆ドラッグ保護**：余分な設定ページは追加せず、導入直後から自動で動作します。手動ピン留め会話を最優先で維持し、折りたたみ中プロジェクトを一度だけ自動展開、ドラッグ中は並べ替えを一時停止します。
 
 ## インストール
 
@@ -45,7 +45,7 @@ git clone https://github.com/DDNdles/dsh-active-top.git
 cd dsh-active-top
 npm test
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.0.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.1.tgz
 ```
 
 Desktop クライアントでは **設定 → プラグイン → ファイルからインストール** から `.tgz` を選択して再起動してください。詳細は [English README](README.en.md) または [简体中文 README](../../README.md) をご参照ください。

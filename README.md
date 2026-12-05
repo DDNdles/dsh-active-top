@@ -34,13 +34,13 @@
 </p>
 </div>
 
-面向 **DeepSeek Harness (DSH)** 的**活跃项目与活跃对话自动置顶插件**。实时感知正在运行的会话、子智能体执行、待审批/提问交互与当前主视图焦点，**全自动**将包含活跃对话的项目以及活跃对话本身平稳排序至左侧边栏最前；同时支持分组视图、项目树嵌套视图与平铺列表，并原生融入客户端设置页。
+面向 **DeepSeek Harness (DSH)** 的**活跃项目与活跃对话自动置顶插件**。实时感知正在运行的会话、子智能体执行、待审批/提问交互与当前主视图焦点，**全自动**将包含活跃对话的项目以及活跃对话本身平稳排序至左侧边栏最前；同时支持分组视图、项目树嵌套视图与平铺列表，**零额外界面、零配置开箱即用**。
 
 <p align="center">
   <img alt="活跃对话自动置顶界面预览" src="docs/preview.zh.svg" width="100%" />
 </p>
 
-> **设计边界与原则**：插件坚持零侵扰轻量原则——**零外部依赖、无需构建步骤、不额外占用左侧边栏独立页面、不篡改会话真实时间戳、不破坏手动拖拽与归档/置顶语义**。拖拽侧边栏期间自动暂停重排，卸载或停用即干净回收全部监听器与样式表；完整许可见 [LICENSE](LICENSE)。
+> **设计边界与原则**：插件坚持零侵扰轻量原则——**零外部依赖、无需构建步骤、不新增设置页或额外侧边栏页面、不篡改会话真实时间戳、不破坏手动拖拽与归档/置顶语义**。拖拽侧边栏期间自动暂停重排，卸载或停用即干净回收全部监听器与样式表；完整许可见 [LICENSE](LICENSE)。
 
 <img alt="01" src=".github/assets/route-01.svg" width="100%" />
 
@@ -51,7 +51,7 @@
 | **活跃信号感知** | `sessions.list` + `uiSession.sessionStatus` + `workspaces.list` | 实时聚合主会话运行状态、直属子智能体运行计数、待确认交互（`approval` / `plan-review` / `question`）、主视图焦点（`retainedBy.mainView`）与未读完成态 |
 | **项目原生重排** | `computePromotedWorkspaceOrder` + `planInsertBeforeMoves` + `workspaces.insertBefore` | 计算最小前缀移动步数，通过 DSH 原生 `workspaces.insertBefore` 平滑上浮活跃项目并持久化到宿主；在 `workspace-tree` 嵌套树模式下同步上浮祖先路径 |
 | **对话双模置顶** | 作用域 CSS Flex `order` + `viewStore.actions.syncSessionOrders` | 在默认的「按更新时间」模式下通过精准作用域样式将活跃对话置顶而不污染 `updatedAt`；在「手动排序」模式下同步更新原生视图状态，全视图一致生效 |
-| **原生设置与防冲突** | `settings.section` + `settings.section.icon` + 拖拽防抖守卫 | 直接挂载至 DSH 原生「设置 → 活跃对话置顶」，支持实时调节策略与开关；拖拽侧边栏期间及落点冷却期内自动暂停重排，绝不与用户手动拖拽打架 |
+| **零 UI 与防冲突** | 拖拽防抖守卫 + 权限检查 + 单次展开记忆 | 不向设置页或侧边栏注入任何额外控件；拖拽侧边栏期间及落点冷却期内自动暂停重排，绝不与用户手动拖拽打架 |
 
 <img alt="02" src=".github/assets/route-02.svg" width="100%" />
 
@@ -67,7 +67,7 @@
 
 ### 安装插件
 
-可直接从 [Releases](https://github.com/DDNdles/dsh-active-top/releases) 下载最新 `dsh-active-top-0.1.0.tgz`，或从源码自行打包：
+可直接从 [Releases](https://github.com/DDNdles/dsh-active-top/releases) 下载最新 `dsh-active-top-0.1.1.tgz`，或从源码自行打包：
 
 ```bash
 git clone https://github.com/DDNdles/dsh-active-top.git
@@ -79,7 +79,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **方式一：CLI / Web profile 安装**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.0.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.1.tgz
 ```
 
 **方式二：Desktop 客户端安装**
@@ -87,12 +87,12 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.0.tgz
 在客户端 **设置 → 插件 → 从文件安装** 中选择 `.tgz` 包，或在客户端退出后使用内置 CLI 安装并重启：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-active-top-0.1.0.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-active-top-0.1.1.tgz"
 ```
 
-安装重启后即刻自动生效，无需任何额外操作：
+安装重启后即刻自动生效，**无需任何设置页或额外配置**：
 1. 在任意项目中发起对话或后台运行任务，对应项目与该活跃对话会自动平稳排到左侧边栏最前。
-2. 如需微调策略，可打开 **设置 → 活跃对话置顶** 调整排序优先级、是否自动展开折叠项目、是否将未读完成对话靠前，或点击 **立即整理**。
+2. 手动 Pin 置顶的对话默认始终保持在最前面（Pin 区内活跃对话仍优先）；拖拽项目或对话期间自动暂停重排。
 
 <img alt="03" src=".github/assets/route-03.svg" width="100%" />
 
@@ -104,7 +104,7 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.0.tgz
 | **活跃对话自动最前** | 项目分组内 / 平铺列表 | 活跃对话自动排在所属项目与平铺列表的最前，同时保留新对话占位行与真实相对时间显示 |
 | **项目树祖先联动** | 左侧边栏树形视图 | 在 `workspace-tree` 嵌套项目模式下，子目录项目活跃时自动连带其祖先目录同步浮至同级最前 |
 | **一次性自动展开** | 折叠中的活跃项目 | 活跃对话出现在已折叠项目中时自动展开一次，方便立即查看；若用户随后再次手动折叠则不再反复打扰 |
-| **三种优先级策略** | 设置 → 活跃对话置顶 | 支持 **运行中优先**（默认）、**当前对话优先** 与 **仅运行中置顶** 三档一键切换，即时生效 |
+| **手动置顶优先** | 项目内 / 平铺列表 | 默认保留手动 Pin 对话位于最前，Pin 区内活跃对话优先，其余活跃对话紧随其后 |
 | **拖拽自动避让** | 左侧边栏交互 | 监听拖拽生命周期并在释放后保留冷却窗口，手动调整项目或对话顺序时自动暂停重排 |
 
 <img alt="04" src=".github/assets/route-04.svg" width="100%" />
@@ -124,7 +124,7 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.0.tgz
 ```text
 dsh-active-top/
 ├── index.js                  # Cordis 宿主垫片：声明插件包并向浏览器分发 ./client
-├── client.js                 # 核心客户端插件：活跃信号聚合、最小步数项目重排、双模对话置顶与原生设置页
+├── client.js                 # 核心客户端插件：活跃信号聚合、最小步数项目重排、双模对话置顶（零 UI 侵入）
 ├── cordis.patch.yml          # Cordis bundle 声明
 ├── icon.svg                  # 64×64 极简线框蓝活跃置顶图标
 ├── locale/                   # 8 门 DSH 界面语言包（zh / en / ja / de / es / fr / pt / ru）
@@ -134,7 +134,7 @@ dsh-active-top/
 ```
 
 <details>
-<summary>展开查看原生设置项与默认策略一览</summary>
+<summary>展开查看默认排序规则与高级运行时参数（`__DSH_ACTIVE_TOP__`）</summary>
 
 | 配置键 | 默认值 | 说明 |
 | --- | --- | --- |

@@ -36,7 +36,7 @@ Plugin pour **DeepSeek Harness (DSH)** qui **remonte automatiquement en haut de 
 
 - **Projets actifs en tête** : Utilise l’API native `workspaces.insertBefore` avec déplacements minimaux (et remonte la chaîne parente en vue `workspace-tree`).
 - **Discussions actives en premier** : Fonctionne en modes « Mis à jour » et « Manuel » ainsi qu’en vue groupée, arborescente ou plate, sans altérer les horodatages réels.
-- **Paramètres natifs & pause au glisser-déposer** : Réglable dans **Paramètres → Actifs en tête** ; se met automatiquement en pause lors d’un glisser-déposer.
+- **Zéro configuration & pause au glisser-déposer** : Aucune page de paramètres ajoutée — prêt à l’emploi, conserve les discussions épinglées en tête et se met en pause pendant le glisser-déposer.
 
 ## Installation
 
@@ -45,7 +45,7 @@ git clone https://github.com/DDNdles/dsh-active-top.git
 cd dsh-active-top
 npm test
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.0.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.1.tgz
 ```
 
 Dans le client Desktop, installez le `.tgz` via **Paramètres → Plugins → Installer depuis un fichier**. Documentation complète : [English README](README.en.md).

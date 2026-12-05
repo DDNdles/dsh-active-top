@@ -9,16 +9,6 @@ const ALL_LANGS = ['zh', 'en', 'ja', 'de', 'es', 'fr', 'pt', 'ru'];
 
 function loadClientModule() {
   let loaded = null;
-  const fakeReact = {
-    createElement(type, props, ...children) {
-      return { type, props: props ?? null, children };
-    },
-    useState(init) {
-      const value = typeof init === 'function' ? init() : init;
-      return [value, () => {}];
-    },
-    useEffect() {},
-  };
   const hadWindow = Object.prototype.hasOwnProperty.call(globalThis, 'window');
   const prevWindow = globalThis.window;
   globalThis.window = {
@@ -37,7 +27,6 @@ function loadClientModule() {
   }
   assert.ok(loaded && loaded.id === 'dsh-active-top', 'client.js must register id dsh-active-top');
   return loaded.factory((id) => {
-    if (id === 'react') return fakeReact;
     throw new Error(`Unexpected require(${id})`);
   });
 }
@@ -452,10 +441,9 @@ test('controller integration: promotes workspace via insertBefore, injects CSS, 
   controller.dispose();
 });
 
-test('apply() registers locales, settings slots, global bridge, and cleans up on dispose', () => {
+test('apply() runs zero-UI (no settings slots), exposes global bridge, and cleans up on dispose', () => {
   const effects = [];
   const registeredSlots = [];
-  const registeredLocales = [];
   const sessionsObs = createObservable({ phase: 'ready', ids: [], byId: {}, projectionsBySession: {} });
   const workspacesObs = createObservable({
     phase: 'ready',
@@ -470,13 +458,6 @@ test('apply() registers locales, settings slots, global bridge, and cleans up on
     sessions: { list: sessionsObs },
     workspaces: { list: workspacesObs, insertBefore: async () => {} },
     uiSession: { sessionStatus: statusObs },
-    locale: {
-      register(ns, dicts) {
-        registeredLocales.push([ns, Object.keys(dicts)]);
-        return () => {};
-      },
-      bind: () => (k) => k,
-    },
     slots: {
       entriesOfSlot: () => [],
       subscribe: () => () => {},
@@ -484,9 +465,8 @@ test('apply() registers locales, settings slots, global bridge, and cleans up on
         fn();
         return () => {};
       },
-      register(opts, comp) {
+      register(opts) {
         registeredSlots.push(opts.name);
-        assert.equal(typeof comp, 'function');
         return () => {};
       },
     },
@@ -501,10 +481,8 @@ test('apply() registers locales, settings slots, global bridge, and cleans up on
   };
 
   mod.apply(ctx);
-  assert.equal(registeredLocales.length, 1);
-  assert.deepEqual(registeredLocales[0][1].sort(), [...ALL_LANGS].sort());
-  assert.ok(registeredSlots.includes('settings.section'));
-  assert.ok(registeredSlots.includes('settings.section.icon'));
+  assert.deepEqual(mod.inject, ['sessions', 'workspaces', 'slots']);
+  assert.deepEqual(registeredSlots, [], 'must not register any settings page or UI slot');
   assert.ok(globalThis.__DSH_ACTIVE_TOP__ && globalThis.__DSH_ACTIVE_TOP__.id === 'dsh-active-top');
 
   // Cleanup all effects.
@@ -518,6 +496,7 @@ test('manifest, 8 locale json files, icon.svg, cordis.patch.yml, and docs exist 
   assert.equal(pkg.main, './index.js');
   assert.equal(pkg.exports['./client'], './client.js');
   assert.equal(pkg.icon, './icon.svg');
+  assert.equal(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-settings'), false);
   assert.ok(fs.existsSync(path.join(__dirname, 'icon.svg')));
   assert.ok(fs.existsSync(path.join(__dirname, 'cordis.patch.yml')));
 
@@ -529,7 +508,6 @@ test('manifest, 8 locale json files, icon.svg, cordis.patch.yml, and docs exist 
     assert.ok(typeof json.meta?.description === 'string' && json.meta.description.length > 0);
     assert.ok(typeof json.meta?.detail === 'string' && json.meta.detail.length > 0);
     assert.ok(fs.existsSync(path.join(__dirname, json.meta.detail)), `missing ${json.meta.detail}`);
-    assert.ok(mod.LOCALES[lang], `missing client LOCALES.${lang}`);
   }
 });
 

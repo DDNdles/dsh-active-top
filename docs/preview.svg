@@ -80,5 +80,5 @@
   <rect x="458" y="246" width="66" height="22" rx="11" fill="#ECFDF5" stroke="#A7F3D0" />
   <text x="491" y="260" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#047857">Flat Sync</text>
   <rect x="532" y="246" width="78" height="22" rx="11" fill="#F8FAFC" stroke="#CBD5E1" />
-  <text x="571" y="260" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#334155">DSH Settings</text>
+  <text x="571" y="260" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#334155">Zero Config</text>
 </svg>

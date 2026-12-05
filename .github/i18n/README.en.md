@@ -51,7 +51,7 @@ An **automatic active-project and active-conversation floating plugin** for **De
 | **Activity Sensing** | `sessions.list` + `uiSession.sessionStatus` + `workspaces.list` | Aggregates live running status, running direct subagents, pending user interactions (`approval` / `plan-review` / `question`), main-view selection, and unread completion state |
 | **Native Project Promotion** | `computePromotedWorkspaceOrder` + `planInsertBeforeMoves` + `workspaces.insertBefore` | Computes minimal prefix moves and lifts active workspaces via DSH's official `workspaces.insertBefore` API with host persistence and nested ancestor propagation in `workspace-tree` mode |
 | **Dual-Mode Session Float** | Scoped CSS Flex `order` + `viewStore.actions.syncSessionOrders` | Keeps active conversations first in both DSH's default Updated mode (without altering `updatedAt`) and Manual mode (syncing native view store state) across grouped, tree, and flat views |
-| **Native Settings & Drag Guard** | `settings.section` + `settings.section.icon` + drag cooldown | Integrates directly into DSH Settings (`Active Top`) with live strategy controls; pauses reordering while dragging |
+| **Zero-UI & Drag Guard** | Drag cooldown + permission checks + one-shot expand | Adds no settings tab or extra chrome; automatically pauses reordering while dragging and during the release cooldown |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
 
@@ -67,7 +67,7 @@ An **automatic active-project and active-conversation floating plugin** for **De
 
 ### Install
 
-Download the latest `dsh-active-top-0.1.0.tgz` from [Releases](https://github.com/DDNdles/dsh-active-top/releases) or pack from source:
+Download the latest `dsh-active-top-0.1.1.tgz` from [Releases](https://github.com/DDNdles/dsh-active-top/releases) or pack from source:
 
 ```bash
 git clone https://github.com/DDNdles/dsh-active-top.git
@@ -79,7 +79,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **Option 1: CLI / Web profile**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.0.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.1.tgz
 ```
 
 **Option 2: Desktop client**
@@ -87,10 +87,10 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.0.tgz
 Install the `.tgz` via **Settings → Plugins → Install from file**, or run the bundled CLI after closing Desktop:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-active-top-0.1.0.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-active-top-0.1.1.tgz"
 ```
 
-Once enabled, auto-floating works immediately out of the box. Open **Settings → Active Top** to customize priority strategy, auto-expand, unread completions, or pinned-row preference.
+Once enabled, auto-floating works immediately out of the box with **zero settings pages or extra configuration**: manually pinned chats stay first, running chats lead focused idle chats, collapsed active projects auto-expand once, and drags pause auto-sorting.
 
 <img alt="03" src="../assets/route-03.svg" width="100%" />
 
@@ -102,7 +102,7 @@ Once enabled, auto-floating works immediately out of the box. Open **Settings �
 | **Auto-float active chats** | Inside projects & flat list | Places active chats first in both Updated and Manual sort modes while preserving New Session placeholders and real timestamps |
 | **Tree ancestor promotion** | Nested `workspace-tree` view | Promotes both active child folders and their ancestor chain up to the root |
 | **One-shot auto-expand** | Collapsed active projects | Expands a collapsed project once on activation without fighting subsequent manual collapse |
-| **3 Priority Strategies** | Settings → Active Top | Switch live between **Running first** (default), **Current first**, and **Running only** |
+| **Pinned-first precedence** | Inside projects & flat list | Keeps manually pinned chats at the very top by default (active pinned chats first, followed by active unpinned chats) |
 | **Drag-and-drop respect** | Sidebar interactions | Automatically pauses reordering during drags and release cooldown |
 
 <img alt="04" src="../assets/route-04.svg" width="100%" />
@@ -122,7 +122,7 @@ Once enabled, auto-floating works immediately out of the box. Open **Settings �
 ```text
 dsh-active-top/
 ├── index.js                  # Cordis host shim shipping exports["./client"]
-├── client.js                 # Core client plugin: activity sensing, minimal workspace moves, dual-mode session float & Settings UI
+├── client.js                 # Core client plugin: activity sensing, minimal workspace moves & dual-mode session float (zero UI)
 ├── cordis.patch.yml          # Cordis bundle declaration
 ├── icon.svg                  # 64×64 wireframe DeepSeek-blue icon
 ├── locale/                   # 8 DSH UI locale manifests (zh / en / ja / de / es / fr / pt / ru)

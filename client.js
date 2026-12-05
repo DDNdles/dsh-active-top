@@ -1,14 +1,9 @@
 window.__ModuleLoader__.load({
   id: 'dsh-active-top',
-  factory(require) {
-    const React = require('react');
-    const h = React.createElement;
-
+  factory() {
     const PLUGIN_ID = 'dsh-active-top';
-    const NS = 'dsh-active-top';
     const STORAGE_KEY = 'dsh-active-top.settings.v1';
     const ORDER_STYLE_ID = 'dsh-active-top/order-styles';
-    const UI_STYLE_ID = 'dsh-active-top/ui-styles';
     const FLAT_SESSION_ORDER_KEY = '__flat_session_order__';
     const UNGROUPED_KEY = '';
     const DEFAULT_DEBOUNCE_MS = 120;
@@ -26,286 +21,6 @@ window.__ModuleLoader__.load({
       promoteCompleted: false,
       respectPinned: true,
     });
-
-    const UI_CSS = [
-      '.dat-settings{display:flex;flex-direction:column;gap:20px;max-width:680px;color:var(--dsw-alias-label-primary,#0f172a);font-size:13px;line-height:1.5;}',
-      '.dat-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--dsw-alias-border-l1,rgba(148,163,184,0.22));}',
-      '.dat-title{margin:0;font-size:18px;font-weight:600;color:var(--dsw-alias-label-primary,#0f172a);}',
-      '.dat-subtitle{margin:4px 0 0;font-size:13px;color:var(--dsw-alias-label-secondary,#64748b);}',
-      '.dat-status{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500;background:var(--dsw-alias-bg-layer-2,rgba(58,123,224,0.09));color:var(--dsw-alias-state-business-primary,#3a7be0);white-space:nowrap;}',
-      '.dat-status[data-active="false"]{color:var(--dsw-alias-label-secondary,#64748b);background:var(--dsw-alias-bg-layer-2,rgba(148,163,184,0.14));}',
-      '.dat-dot{width:7px;height:7px;border-radius:50%;background:currentColor;}',
-      '.dat-card{display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l1,rgba(148,163,184,0.22));border-radius:var(--dsw-radius-md,10px);background:var(--dsw-alias-bg-layer-1,transparent);overflow:hidden;}',
-      '.dat-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 16px;}',
-      '.dat-row + .dat-row{border-top:1px solid var(--dsw-alias-border-l1,rgba(148,163,184,0.16));}',
-      '.dat-row[data-disabled="true"]{opacity:0.52;}',
-      '.dat-row-copy{display:flex;flex-direction:column;gap:2px;min-width:0;}',
-      '.dat-row-label{font-size:13.5px;font-weight:500;color:var(--dsw-alias-label-primary,#0f172a);}',
-      '.dat-row-desc{font-size:12px;color:var(--dsw-alias-label-secondary,#64748b);}',
-      '.dat-switch{position:relative;flex:none;width:38px;height:22px;border:none;border-radius:999px;padding:2px;background:var(--dsw-alias-border-l2,rgba(148,163,184,0.45));cursor:pointer;transition:background 150ms ease;}',
-      '.dat-switch[aria-checked="true"]{background:var(--dsw-alias-state-business-primary,#3a7be0);}',
-      '.dat-switch:disabled{cursor:not-allowed;opacity:0.55;}',
-      '.dat-switch-knob{display:block;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,0.2);transform:translateX(0);transition:transform 150ms ease;}',
-      '.dat-switch[aria-checked="true"] .dat-switch-knob{transform:translateX(16px);}',
-      '.dat-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 16px 14px;}',
-      '@media (max-width:600px){.dat-modes{grid-template-columns:1fr;}}',
-      '.dat-mode-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1,rgba(148,163,184,0.26));background:transparent;color:inherit;text-align:left;cursor:pointer;transition:border-color 140ms ease,background 140ms ease;}',
-      '.dat-mode-btn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(58,123,224,0.06));}',
-      '.dat-mode-btn[aria-pressed="true"]{border-color:var(--dsw-alias-state-business-primary,#3a7be0);background:rgba(58,123,224,0.09);}',
-      '.dat-mode-btn:disabled{cursor:not-allowed;opacity:0.5;}',
-      '.dat-mode-title{font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-primary,#0f172a);}',
-      '.dat-mode-desc{font-size:11.5px;line-height:1.4;color:var(--dsw-alias-label-secondary,#64748b);}',
-      '.dat-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}',
-      '.dat-actions{display:flex;align-items:center;gap:8px;}',
-      '.dat-btn{height:30px;padding:0 12px;border-radius:7px;border:1px solid var(--dsw-alias-border-l1,rgba(148,163,184,0.32));background:transparent;color:var(--dsw-alias-label-primary,#0f172a);font-size:12.5px;font-weight:500;cursor:pointer;}',
-      '.dat-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(148,163,184,0.12));}',
-      '.dat-btn-primary{border-color:var(--dsw-alias-state-business-primary,#3a7be0);background:var(--dsw-alias-state-business-primary,#3a7be0);color:#fff;}',
-      '.dat-btn-primary:hover{opacity:0.92;background:var(--dsw-alias-state-business-primary,#3a7be0);}',
-      '.dat-note{font-size:12px;color:var(--dsw-alias-label-tertiary,#94a3b8);}',
-    ].join('\n');
-
-    const LOCALES = {
-      zh: {
-        'settings.nav': '活跃对话置顶',
-        'settings.title': '活跃对话与项目自动置顶',
-        'settings.subtitle': '自动将当前活跃对话所在的项目及活跃对话本身排到左侧边栏最前，无需手动拖拽。',
-        'settings.status.on': '自动排序运行中 · 当前活跃 {count} 项',
-        'settings.status.off': '已暂停自动排序',
-        'settings.enabled.label': '启用自动置顶',
-        'settings.enabled.desc': '实时监听会话运行、待确认交互与当前切换状态，自动调整侧边栏顺序。',
-        'settings.sortWorkspaces.label': '活跃项目自动置顶',
-        'settings.sortWorkspaces.desc': '将包含活跃对话的项目自动移至左侧边栏最前（兼容分组视图与项目树嵌套视图）。',
-        'settings.sortSessions.label': '活跃对话自动置顶',
-        'settings.sortSessions.desc': '将活跃对话自动置顶到所属项目内及平铺列表最前，兼容「按更新时间」与「手动排序」模式。',
-        'settings.priority.label': '置顶优先级策略',
-        'settings.priority.desc': '同时存在运行中对话与当前打开对话时的排序顺序。',
-        'settings.priority.runningFirst.label': '运行中优先',
-        'settings.priority.runningFirst.desc': '正在运行/待交互对话最前，其次为当前打开的对话',
-        'settings.priority.currentFirst.label': '当前对话优先',
-        'settings.priority.currentFirst.desc': '当前打开的对话始终第一，其次为后台运行中对话',
-        'settings.priority.runningOnly.label': '仅运行中置顶',
-        'settings.priority.runningOnly.desc': '仅将运行中或待交互对话置顶，点击闲置对话不移动顺序',
-        'settings.autoExpand.label': '自动展开活跃项目',
-        'settings.autoExpand.desc': '若活跃对话所在项目处于折叠状态，首次激活时自动展开一次（再次手动折叠后不再打扰）。',
-        'settings.promoteCompleted.label': '未读完成对话靠前',
-        'settings.promoteCompleted.desc': '将后台刚完成且带绿点提醒的未读对话也排到常规闲置对话之前。',
-        'settings.respectPinned.label': '保留手动置顶优先',
-        'settings.respectPinned.desc': '开启后，手动 Pin 的对话保持在活跃对话之前；关闭则活跃对话始终位于最前。',
-        'settings.action.sortNow': '立即整理',
-        'settings.action.reset': '恢复默认',
-        'settings.footer.tip': '拖拽侧边栏项目或对话期间会自动暂停重排，不干扰手动调整。',
-      },
-      en: {
-        'settings.nav': 'Active Top',
-        'settings.title': 'Auto-Float Active Projects & Conversations',
-        'settings.subtitle': 'Automatically move projects with active conversations and active conversations themselves to the top of the left sidebar.',
-        'settings.status.on': 'Auto-sorting · {count} active',
-        'settings.status.off': 'Auto-sorting paused',
-        'settings.enabled.label': 'Enable auto-float',
-        'settings.enabled.desc': 'Continuously react to running sessions, pending interactions, and active focus to keep active items at the top.',
-        'settings.sortWorkspaces.label': 'Float active projects',
-        'settings.sortWorkspaces.desc': 'Move projects containing active conversations to the top of the sidebar (supports both grouped and nested tree views).',
-        'settings.sortSessions.label': 'Float active conversations',
-        'settings.sortSessions.desc': 'Keep active conversations at the top inside each project and in the flat list across both Updated and Manual sort modes.',
-        'settings.priority.label': 'Priority strategy',
-        'settings.priority.desc': 'Choose ordering when both background running sessions and a focused session exist.',
-        'settings.priority.runningFirst.label': 'Running first',
-        'settings.priority.runningFirst.desc': 'Running & awaiting-input chats first, followed by the currently open chat',
-        'settings.priority.currentFirst.label': 'Current first',
-        'settings.priority.currentFirst.desc': 'Currently open chat always #1, followed by running chats',
-        'settings.priority.runningOnly.label': 'Running only',
-        'settings.priority.runningOnly.desc': 'Float only running or awaiting-input chats; clicking idle chats keeps order',
-        'settings.autoExpand.label': 'Auto-expand active project',
-        'settings.autoExpand.desc': 'Expand a collapsed project once when an active conversation appears inside it without fighting manual collapse.',
-        'settings.promoteCompleted.label': 'Promote unread completions',
-        'settings.promoteCompleted.desc': 'Place newly finished sessions with an unread green dot ahead of idle history.',
-        'settings.respectPinned.label': 'Keep pinned chats above active',
-        'settings.respectPinned.desc': 'When enabled, manually pinned sessions stay above active sessions; when off, active sessions take the very top.',
-        'settings.action.sortNow': 'Sort now',
-        'settings.action.reset': 'Reset defaults',
-        'settings.footer.tip': 'Auto-sorting pauses automatically while dragging projects or conversations in the sidebar.',
-      },
-      ja: {
-        'settings.nav': 'アクティブ上位表示',
-        'settings.title': 'アクティブなプロジェクトと会話を自動上位表示',
-        'settings.subtitle': '現在アクティブな会話を含むプロジェクトと会話自体を、左サイドバーの先頭へ自動的に並べ替えます。',
-        'settings.status.on': '自動並べ替え中 · アクティブ {count} 件',
-        'settings.status.off': '自動並べ替え停止中',
-        'settings.enabled.label': '自動上位表示を有効にする',
-        'settings.enabled.desc': '実行中・入力待ち・現在の選択状態を監視し、サイドバー順序を自動で保ちます。',
-        'settings.sortWorkspaces.label': 'アクティブなプロジェクトを最上位へ',
-        'settings.sortWorkspaces.desc': 'アクティブな会話を含むプロジェクトを自動でサイドバー先頭へ移動します。',
-        'settings.sortSessions.label': 'アクティブな会話を最上位へ',
-        'settings.sortSessions.desc': '各プロジェクト内およびフラット一覧で、アクティブな会話を先頭に配置します。',
-        'settings.priority.label': '優先順位ポリシー',
-        'settings.priority.desc': '実行中の会話と選択中の会話が同時にある場合の並び順を選択します。',
-        'settings.priority.runningFirst.label': '実行中を優先',
-        'settings.priority.runningFirst.desc': '実行中・応答待ちを最上位、次に現在開いている会話',
-        'settings.priority.currentFirst.label': '現在の会話を優先',
-        'settings.priority.currentFirst.desc': '現在開いている会話を常に最上位、次に実行中の会話',
-        'settings.priority.runningOnly.label': '実行中のみ上位表示',
-        'settings.priority.runningOnly.desc': '実行中・応答待ちのみ移動し、待機中クリックでは動かさない',
-        'settings.autoExpand.label': 'アクティブなプロジェクトを自動展開',
-        'settings.autoExpand.desc': '折りたたまれたプロジェクトにアクティブな会話が現れた際、一度だけ自動で展開します。',
-        'settings.promoteCompleted.label': '未読の完了会話も上位へ',
-        'settings.promoteCompleted.desc': 'バックグラウンドで完了した未読通知付きの会話も待機履歴より前に配置します。',
-        'settings.respectPinned.label': 'ピン留め会話を優先維持',
-        'settings.respectPinned.desc': '有効時は手動ピン留め会話をアクティブ会話より上に保ちます。',
-        'settings.action.sortNow': '今すぐ並べ替え',
-        'settings.action.reset': '既定に戻す',
-        'settings.footer.tip': 'サイドバーでドラッグ中は自動並べ替えが一時停止されます。',
-      },
-      de: {
-        'settings.nav': 'Aktive ganz oben',
-        'settings.title': 'Aktive Projekte & Chats automatisch nach oben',
-        'settings.subtitle': 'Verschiebt Projekte mit aktiven Unterhaltungen sowie aktive Chats automatisch an den Anfang der linken Seitenleiste.',
-        'settings.status.on': 'Automatische Sortierung aktiv · {count} aktiv',
-        'settings.status.off': 'Automatische Sortierung pausiert',
-        'settings.enabled.label': 'Automatisches Anheben aktivieren',
-        'settings.enabled.desc': 'Reagiert laufend auf aktive Läufe, ausstehende Eingaben und die geöffnete Sitzung.',
-        'settings.sortWorkspaces.label': 'Aktive Projekte nach oben',
-        'settings.sortWorkspaces.desc': 'Sortiert Projekte mit aktiven Sitzungen automatisch an den Anfang der Seitenleiste.',
-        'settings.sortSessions.label': 'Aktive Chats nach oben',
-        'settings.sortSessions.desc': 'Hält aktive Unterhaltungen im jeweiligen Projekt und in der flachen Liste ganz oben.',
-        'settings.priority.label': 'Prioritätsmodus',
-        'settings.priority.desc': 'Reihenfolge, wenn laufende Chats und ein geöffneter Chat gleichzeitig vorhanden sind.',
-        'settings.priority.runningFirst.label': 'Laufende zuerst',
-        'settings.priority.runningFirst.desc': 'Laufende & wartende Chats zuerst, danach der aktuelle Chat',
-        'settings.priority.currentFirst.label': 'Aktueller Chat zuerst',
-        'settings.priority.currentFirst.desc': 'Aktueller Chat immer an Position 1, danach laufende Chats',
-        'settings.priority.runningOnly.label': 'Nur laufende',
-        'settings.priority.runningOnly.desc': 'Nur laufende/wartende Chats anheben; ruhende Chats bleiben stabil',
-        'settings.autoExpand.label': 'Aktives Projekt automatisch aufklappen',
-        'settings.autoExpand.desc': 'Klappt eingeklappte Projekte einmalig auf, sobald darin ein Chat aktiv wird.',
-        'settings.promoteCompleted.label': 'Ungelesene Abschlüsse vorziehen',
-        'settings.promoteCompleted.desc': 'Zeigt kürzlich abgeschlossene Sitzungen mit grünem Punkt vor ruhenden Chats.',
-        'settings.respectPinned.label': 'Angeheftete Chats oben belassen',
-        'settings.respectPinned.desc': 'Behält manuell angeheftete Chats über aktiven Sitzungen.',
-        'settings.action.sortNow': 'Jetzt sortieren',
-        'settings.action.reset': 'Zurücksetzen',
-        'settings.footer.tip': 'Während Drag-and-Drop in der Seitenleiste wird die automatische Sortierung pausiert.',
-      },
-      es: {
-        'settings.nav': 'Activos primero',
-        'settings.title': 'Subir automáticamente proyectos y chats activos',
-        'settings.subtitle': 'Coloca automáticamente al inicio de la barra lateral los proyectos con conversaciones activas y los propios chats activos.',
-        'settings.status.on': 'Orden automático activo · {count} activos',
-        'settings.status.off': 'Orden automático en pausa',
-        'settings.enabled.label': 'Activar orden automático',
-        'settings.enabled.desc': 'Reacciona en tiempo real a sesiones en ejecución, aprobaciones pendientes y foco actual.',
-        'settings.sortWorkspaces.label': 'Subir proyectos activos',
-        'settings.sortWorkspaces.desc': 'Mueve al inicio los proyectos que contienen conversaciones activas.',
-        'settings.sortSessions.label': 'Subir conversaciones activas',
-        'settings.sortSessions.desc': 'Mantiene las conversaciones activas al principio de cada proyecto y de la lista plana.',
-        'settings.priority.label': 'Estrategia de prioridad',
-        'settings.priority.desc': 'Define el orden cuando conviven sesiones en ejecución y una sesión abierta.',
-        'settings.priority.runningFirst.label': 'En ejecución primero',
-        'settings.priority.runningFirst.desc': 'Chats activos o esperando respuesta primero, luego el chat actual',
-        'settings.priority.currentFirst.label': 'Actual primero',
-        'settings.priority.currentFirst.desc': 'El chat abierto siempre primero, seguido por los chats en ejecución',
-        'settings.priority.runningOnly.label': 'Solo en ejecución',
-        'settings.priority.runningOnly.desc': 'Solo sube chats activos o pendientes; los inactivos no se mueven',
-        'settings.autoExpand.label': 'Expandir proyecto activo',
-        'settings.autoExpand.desc': 'Expande una vez un proyecto contraído cuando se activa una conversación en él.',
-        'settings.promoteCompleted.label': 'Priorizar finalizados sin leer',
-        'settings.promoteCompleted.desc': 'Coloca las conversaciones terminadas con punto verde antes del historial inactivo.',
-        'settings.respectPinned.label': 'Mantener fijados arriba',
-        'settings.respectPinned.desc': 'Mantiene los chats fijados manualmente por encima de los chats activos.',
-        'settings.action.sortNow': 'Ordenar ahora',
-        'settings.action.reset': 'Restablecer',
-        'settings.footer.tip': 'El orden automático se pausa al arrastrar elementos en la barra lateral.',
-      },
-      fr: {
-        'settings.nav': 'Actifs en tête',
-        'settings.title': 'Remonter automatiquement projets et discussions actifs',
-        'settings.subtitle': 'Place automatiquement en haut de la barre latérale les projets contenant des discussions actives ainsi que ces discussions.',
-        'settings.status.on': 'Tri automatique actif · {count} actif(s)',
-        'settings.status.off': 'Tri automatique en pause',
-        'settings.enabled.label': 'Activer le tri automatique',
-        'settings.enabled.desc': 'Suit en direct les sessions actives, interactions en attente et la session ouverte.',
-        'settings.sortWorkspaces.label': 'Remonter les projets actifs',
-        'settings.sortWorkspaces.desc': 'Déplace en tête les projets contenant des discussions actives.',
-        'settings.sortSessions.label': 'Remonter les discussions actives',
-        'settings.sortSessions.desc': 'Garde les discussions actives en haut de chaque projet et de la liste plate.',
-        'settings.priority.label': 'Stratégie de priorité',
-        'settings.priority.desc': 'Ordre appliqué lorsqu’une discussion tourne et qu’une autre est ouverte.',
-        'settings.priority.runningFirst.label': 'En cours d’abord',
-        'settings.priority.runningFirst.desc': 'Sessions actives/en attente en tête, puis la session ouverte',
-        'settings.priority.currentFirst.label': 'Actuelle d’abord',
-        'settings.priority.currentFirst.desc': 'Session ouverte toujours en #1, puis les sessions en cours',
-        'settings.priority.runningOnly.label': 'En cours uniquement',
-        'settings.priority.runningOnly.desc': 'Ne remonte que les sessions actives ou en attente',
-        'settings.autoExpand.label': 'Déplier le projet actif',
-        'settings.autoExpand.desc': 'Déplie une fois un projet replié lorsqu’une discussion y devient active.',
-        'settings.promoteCompleted.label': 'Remonter les terminées non lues',
-        'settings.promoteCompleted.desc': 'Place les discussions terminées avec pastille verte avant l’historique inactif.',
-        'settings.respectPinned.label': 'Garder les épinglées au-dessus',
-        'settings.respectPinned.desc': 'Laisse les discussions épinglées manuellement au-dessus des actives.',
-        'settings.action.sortNow': 'Trier maintenant',
-        'settings.action.reset': 'Réinitialiser',
-        'settings.footer.tip': 'Le tri automatique se met en pause pendant le glisser-déposer dans la barre latérale.',
-      },
-      pt: {
-        'settings.nav': 'Ativos no topo',
-        'settings.title': 'Subir projetos e conversas ativos automaticamente',
-        'settings.subtitle': 'Move automaticamente para o topo da barra lateral os projetos com conversas ativas e as próprias conversas ativas.',
-        'settings.status.on': 'Ordenação automática ativa · {count} ativo(s)',
-        'settings.status.off': 'Ordenação automática pausada',
-        'settings.enabled.label': 'Ativar ordenação automática',
-        'settings.enabled.desc': 'Monitora sessões em execução, interações pendentes e o foco atual em tempo real.',
-        'settings.sortWorkspaces.label': 'Subir projetos ativos',
-        'settings.sortWorkspaces.desc': 'Move projetos com conversas ativas para o topo da barra lateral.',
-        'settings.sortSessions.label': 'Subir conversas ativas',
-        'settings.sortSessions.desc': 'Mantém conversas ativas no topo de cada projeto e da lista plana.',
-        'settings.priority.label': 'Estratégia de prioridade',
-        'settings.priority.desc': 'Define a ordem quando há conversas rodando e uma conversa aberta.',
-        'settings.priority.runningFirst.label': 'Em execução primeiro',
-        'settings.priority.runningFirst.desc': 'Chats rodando/aguardando primeiro, depois o chat aberto',
-        'settings.priority.currentFirst.label': 'Atual primeiro',
-        'settings.priority.currentFirst.desc': 'Chat aberto sempre em #1, seguido pelos chats em execução',
-        'settings.priority.runningOnly.label': 'Somente em execução',
-        'settings.priority.runningOnly.desc': 'Sobe apenas chats em execução ou aguardando ação',
-        'settings.autoExpand.label': 'Expandir projeto ativo',
-        'settings.autoExpand.desc': 'Expande uma vez um projeto recolhido quando uma conversa fica ativa.',
-        'settings.promoteCompleted.label': 'Promover concluídas não lidas',
-        'settings.promoteCompleted.desc': 'Coloca conversas finalizadas com ponto verde acima do histórico inativo.',
-        'settings.respectPinned.label': 'Manter fixadas acima',
-        'settings.respectPinned.desc': 'Mantém conversas fixadas manualmente acima das conversas ativas.',
-        'settings.action.sortNow': 'Ordenar agora',
-        'settings.action.reset': 'Restaurar padrão',
-        'settings.footer.tip': 'A ordenação pausa automaticamente enquanto você arrasta itens na barra lateral.',
-      },
-      ru: {
-        'settings.nav': 'Активные сверху',
-        'settings.title': 'Автоподъём активных проектов и диалогов',
-        'settings.subtitle': 'Автоматически поднимает проекты с активными диалогами и сами активные диалоги наверх левой боковой панели.',
-        'settings.status.on': 'Автосортировка включена · активных: {count}',
-        'settings.status.off': 'Автосортировка приостановлена',
-        'settings.enabled.label': 'Включить автоподъём',
-        'settings.enabled.desc': 'Отслеживает выполняющиеся сессии, ожидающие действия и текущий открытый диалог.',
-        'settings.sortWorkspaces.label': 'Поднимать активные проекты',
-        'settings.sortWorkspaces.desc': 'Перемещает проекты с активными диалогами в начало боковой панели.',
-        'settings.sortSessions.label': 'Поднимать активные диалоги',
-        'settings.sortSessions.desc': 'Держит активные диалоги первыми внутри проекта и в плоском списке.',
-        'settings.priority.label': 'Приоритет сортировки',
-        'settings.priority.desc': 'Порядок при одновременном наличии фоновых запусков и открытого диалога.',
-        'settings.priority.runningFirst.label': 'Сначала запущенные',
-        'settings.priority.runningFirst.desc': 'Выполняющиеся и ждущие ответа первыми, затем текущий диалог',
-        'settings.priority.currentFirst.label': 'Сначала текущий',
-        'settings.priority.currentFirst.desc': 'Текущий диалог всегда #1, затем выполняющиеся диалоги',
-        'settings.priority.runningOnly.label': 'Только запущенные',
-        'settings.priority.runningOnly.desc': 'Поднимать только выполняющиеся/ждущие; выбор неактивного не меняет порядок',
-        'settings.autoExpand.label': 'Раскрывать активный проект',
-        'settings.autoExpand.desc': 'Один раз раскрывает свёрнутый проект при активации диалога внутри него.',
-        'settings.promoteCompleted.label': 'Поднимать непрочитанные завершённые',
-        'settings.promoteCompleted.desc': 'Ставит недавно завершённые диалоги с зелёной точкой выше неактивных.',
-        'settings.respectPinned.label': 'Оставлять закреплённые выше',
-        'settings.respectPinned.desc': 'Закреплённые вручную диалоги остаются выше активных.',
-        'settings.action.sortNow': 'Сортировать сейчас',
-        'settings.action.reset': 'Сбросить',
-        'settings.footer.tip': 'Автосортировка автоматически ставится на паузу во время перетаскивания.',
-      },
-    };
 
     function sanitizeSettings(raw) {
       const src = raw && typeof raw === 'object' ? raw : {};
@@ -852,41 +567,6 @@ window.__ModuleLoader__.load({
       if (el && el.parentNode) el.parentNode.removeChild(el);
     }
 
-    function ActiveTopIcon(props) {
-      const size = props?.size ?? 16;
-      return h(
-        'svg',
-        {
-          width: size,
-          height: size,
-          viewBox: '0 0 24 24',
-          fill: 'none',
-          stroke: 'currentColor',
-          strokeWidth: 1.8,
-          strokeLinecap: 'round',
-          strokeLinejoin: 'round',
-          'aria-hidden': 'true',
-        },
-        h('path', { d: 'M12 19V5' }),
-        h('path', { d: 'M6 11l6-6 6 6' }),
-        h('path', { d: 'M4 19h4' }),
-        h('path', { d: 'M16 19h4' }),
-      );
-    }
-
-    function createTranslator(ctx) {
-      if (ctx?.locale && typeof ctx.locale.bind === 'function') {
-        return ctx.locale.bind(NS);
-      }
-      return (key, params) => {
-        const template = LOCALES.en[key] ?? key;
-        if (!params) return template;
-        return template.replace(/\{(\w+)\}/g, (_, k) =>
-          params[k] === undefined ? `{${k}}` : String(params[k]),
-        );
-      };
-    }
-
     function createController(ctx, options) {
       const storage =
         options?.storage ??
@@ -918,17 +598,6 @@ window.__ModuleLoader__.load({
       const prevLiveIds = new Set();
       let prevMainSessionId;
       const autoExpandedSignature = new Map();
-      const uiListeners = new Set();
-
-      const notifyUi = () => {
-        for (const fn of uiListeners) {
-          try {
-            fn();
-          } catch {
-            // Isolate UI subscriber errors.
-          }
-        }
-      };
 
       const canReorderWorkspace = (workspaceId) => {
         try {
@@ -1028,7 +697,6 @@ window.__ModuleLoader__.load({
           lastPromotedWorkspaces = [];
           lastPromotedSessions = [];
           ensureStyleTag(doc, ORDER_STYLE_ID, '');
-          notifyUi();
           return;
         }
 
@@ -1108,14 +776,9 @@ window.__ModuleLoader__.load({
           ? computePromotedWorkspaceOrder(workspaces, activeMap, { nestWorkspaces })
           : [];
 
-        const stateChanged =
-          activeCount !== nextActiveCount ||
-          lastPromotedSessions.join(',') !== nextSessions.join(',') ||
-          lastPromotedWorkspaces.join(',') !== promotedWorkspaces.join(',');
         activeCount = nextActiveCount;
         lastPromotedSessions = nextSessions;
         lastPromotedWorkspaces = promotedWorkspaces;
-        if (stateChanged) notifyUi();
 
         if (
           !ready ||
@@ -1198,7 +861,6 @@ window.__ModuleLoader__.load({
         const next = sanitizeSettings({ ...settings, ...(patch ?? {}) });
         settings = next;
         writeSettings(storage, next);
-        notifyUi();
         scheduleReconcile(true);
         return settings;
       };
@@ -1213,13 +875,6 @@ window.__ModuleLoader__.load({
         isDragging,
       });
 
-      const subscribeUi = (listener) => {
-        uiListeners.add(listener);
-        return () => {
-          uiListeners.delete(listener);
-        };
-      };
-
       const dispose = () => {
         disposed = true;
         if (debounceTimer !== null) {
@@ -1231,7 +886,6 @@ window.__ModuleLoader__.load({
           dragTimer = null;
         }
         removeStyleTag(doc, ORDER_STYLE_ID);
-        uiListeners.clear();
       };
 
       return {
@@ -1239,7 +893,6 @@ window.__ModuleLoader__.load({
         updateSettings,
         resetSettings,
         getState,
-        subscribeUi,
         scheduleReconcile,
         reconcileNow,
         handleDragStart,
@@ -1248,182 +901,13 @@ window.__ModuleLoader__.load({
       };
     }
 
-    function ActiveTopSettingsSection(props) {
-      const controller = props.controller;
-      const t = props.t;
-      const [snapshot, setSnapshot] = React.useState(() => controller.getState());
-
-      React.useEffect(() => {
-        setSnapshot(controller.getState());
-        return controller.subscribeUi(() => {
-          setSnapshot(controller.getState());
-        });
-      }, [controller]);
-
-      const { settings, activeCount } = snapshot;
-
-      const renderToggleRow = (key, labelKey, descKey, disabled) =>
-        h(
-          'div',
-          { className: 'dat-row', 'data-disabled': disabled ? 'true' : 'false' },
-          h(
-            'div',
-            { className: 'dat-row-copy' },
-            h('span', { className: 'dat-row-label' }, t(labelKey)),
-            h('span', { className: 'dat-row-desc' }, t(descKey)),
-          ),
-          h(
-            'button',
-            {
-              type: 'button',
-              role: 'switch',
-              className: 'dat-switch',
-              'aria-checked': settings[key] ? 'true' : 'false',
-              'aria-label': t(labelKey),
-              disabled,
-              onClick: () => controller.updateSettings({ [key]: !settings[key] }),
-            },
-            h('span', { className: 'dat-switch-knob', 'aria-hidden': 'true' }),
-          ),
-        );
-
-      return h(
-        'div',
-        { className: 'dat-settings' },
-        h(
-          'div',
-          { className: 'dat-header' },
-          h(
-            'div',
-            null,
-            h('h2', { className: 'dat-title' }, t('settings.title')),
-            h('p', { className: 'dat-subtitle' }, t('settings.subtitle')),
-          ),
-          h(
-            'span',
-            { className: 'dat-status', 'data-active': settings.enabled ? 'true' : 'false' },
-            h('span', { className: 'dat-dot', 'aria-hidden': 'true' }),
-            settings.enabled
-              ? t('settings.status.on', { count: activeCount })
-              : t('settings.status.off'),
-          ),
-        ),
-        h(
-          'div',
-          { className: 'dat-card' },
-          renderToggleRow('enabled', 'settings.enabled.label', 'settings.enabled.desc', false),
-          renderToggleRow(
-            'sortWorkspaces',
-            'settings.sortWorkspaces.label',
-            'settings.sortWorkspaces.desc',
-            !settings.enabled,
-          ),
-          renderToggleRow(
-            'sortSessions',
-            'settings.sortSessions.label',
-            'settings.sortSessions.desc',
-            !settings.enabled,
-          ),
-        ),
-        h(
-          'div',
-          { className: 'dat-card' },
-          h(
-            'div',
-            { className: 'dat-row', 'data-disabled': !settings.enabled ? 'true' : 'false' },
-            h(
-              'div',
-              { className: 'dat-row-copy' },
-              h('span', { className: 'dat-row-label' }, t('settings.priority.label')),
-              h('span', { className: 'dat-row-desc' }, t('settings.priority.desc')),
-            ),
-          ),
-          h(
-            'div',
-            { className: 'dat-modes' },
-            ...PRIORITY_MODES.map((mode) =>
-              h(
-                'button',
-                {
-                  key: mode,
-                  type: 'button',
-                  className: 'dat-mode-btn',
-                  'aria-pressed': settings.priorityMode === mode ? 'true' : 'false',
-                  disabled: !settings.enabled,
-                  onClick: () => controller.updateSettings({ priorityMode: mode }),
-                },
-                h('span', { className: 'dat-mode-title' }, t(`settings.priority.${mode}.label`)),
-                h('span', { className: 'dat-mode-desc' }, t(`settings.priority.${mode}.desc`)),
-              ),
-            ),
-          ),
-        ),
-        h(
-          'div',
-          { className: 'dat-card' },
-          renderToggleRow(
-            'autoExpandActive',
-            'settings.autoExpand.label',
-            'settings.autoExpand.desc',
-            !settings.enabled,
-          ),
-          renderToggleRow(
-            'promoteCompleted',
-            'settings.promoteCompleted.label',
-            'settings.promoteCompleted.desc',
-            !settings.enabled,
-          ),
-          renderToggleRow(
-            'respectPinned',
-            'settings.respectPinned.label',
-            'settings.respectPinned.desc',
-            !settings.enabled || !settings.sortSessions,
-          ),
-        ),
-        h(
-          'div',
-          { className: 'dat-footer' },
-          h('span', { className: 'dat-note' }, t('settings.footer.tip')),
-          h(
-            'div',
-            { className: 'dat-actions' },
-            h(
-              'button',
-              {
-                type: 'button',
-                className: 'dat-btn',
-                onClick: () => controller.resetSettings(),
-              },
-              t('settings.action.reset'),
-            ),
-            h(
-              'button',
-              {
-                type: 'button',
-                className: 'dat-btn dat-btn-primary',
-                onClick: () => {
-                  void controller.reconcileNow();
-                },
-              },
-              t('settings.action.sortNow'),
-            ),
-          ),
-        ),
-      );
-    }
-
-    const inject = ['sessions', 'workspaces', 'slots', 'locale'];
+    const inject = ['sessions', 'workspaces', 'slots'];
 
     function apply(ctx) {
-      if (ctx?.locale && typeof ctx.locale.register === 'function') {
-        ctx.effect(() => ctx.locale.register(NS, LOCALES), 'dsh-active-top: locales');
-      }
-      const t = createTranslator(ctx);
       const controller = createController(ctx);
 
       ctx.effect(() => {
         if (typeof document !== 'undefined') {
-          ensureStyleTag(document, UI_STYLE_ID, UI_CSS);
           document.addEventListener('dragstart', controller.handleDragStart, true);
           document.addEventListener('dragend', controller.handleDragEnd, true);
           document.addEventListener('drop', controller.handleDragEnd, true);
@@ -1433,7 +917,6 @@ window.__ModuleLoader__.load({
             document.removeEventListener('dragstart', controller.handleDragStart, true);
             document.removeEventListener('dragend', controller.handleDragEnd, true);
             document.removeEventListener('drop', controller.handleDragEnd, true);
-            removeStyleTag(document, UI_STYLE_ID);
           }
           controller.dispose();
         };
@@ -1496,41 +979,6 @@ window.__ModuleLoader__.load({
         attachSessionStatus(ctx);
       }
 
-      if (typeof ctx.slots?.inject === 'function') {
-        ctx.effect(
-          () =>
-            ctx.slots.inject('settings.section', () =>
-              ctx.slots.register(
-                {
-                  name: 'settings.section',
-                  id: PLUGIN_ID,
-                  order: 35,
-                  label: () => t('settings.nav'),
-                  locale: NS,
-                  inject: () => ({ controller, t }),
-                },
-                ActiveTopSettingsSection,
-              ),
-            ),
-          'dsh-active-top: settings section',
-        );
-
-        ctx.effect(
-          () =>
-            ctx.slots.inject('settings.section.icon', () =>
-              ctx.slots.register(
-                {
-                  name: 'settings.section.icon',
-                  id: PLUGIN_ID,
-                  locale: NS,
-                },
-                ActiveTopIcon,
-              ),
-            ),
-          'dsh-active-top: settings section icon',
-        );
-      }
-
       const bridge = {
         id: PLUGIN_ID,
         getSettings: controller.getSettings,
@@ -1559,7 +1007,6 @@ window.__ModuleLoader__.load({
       STORAGE_KEY,
       DEFAULT_SETTINGS,
       PRIORITY_MODES,
-      LOCALES,
       sanitizeSettings,
       normalizeFolderPath,
       owningParentFolder,
@@ -1574,8 +1021,6 @@ window.__ModuleLoader__.load({
       computeManualOrderUpdates,
       hasActiveUngroupedSession,
       createController,
-      ActiveTopSettingsSection,
-      ActiveTopIcon,
     };
   },
 });

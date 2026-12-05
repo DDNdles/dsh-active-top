@@ -36,7 +36,7 @@ Plugin für **DeepSeek Harness (DSH)**, das **Projekte mit aktiven Unterhaltunge
 
 - **Aktive Projekte automatisch nach oben**: Nutzt die native `workspaces.insertBefore`-API mit minimalen Verschiebungen (inkl. Übergeordneter Ordner im `workspace-tree`-Modus).
 - **Aktive Chats immer ganz oben**: Hält laufende, auf Eingabe wartende und aktuell geöffnete Sitzungen sowohl im Modus „Aktualisiert“ als auch „Manuell“ ganz vorn, ohne Zeitstempel zu verfälschen.
-- **Native Einstellungen & Drag-Schutz**: Konfigurierbar unter **Einstellungen → Aktive ganz oben** (Laufende zuerst / Aktueller Chat zuerst / Nur laufende); pausiert automatisch beim Ziehen.
+- **Null Konfiguration & Drag-Schutz**: Keine zusätzliche Einstellungsseite — sofort einsatzbereit. Manuell angeheftete Chats bleiben standardmäßig ganz oben; beim Ziehen pausiert die automatische Sortierung.
 
 ## Installation
 
@@ -45,7 +45,7 @@ git clone https://github.com/DDNdles/dsh-active-top.git
 cd dsh-active-top
 npm test
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.0.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.1.tgz
 ```
 
 Im Desktop-Client über **Einstellungen → Plugins → Aus Datei installieren** einbinden. Vollständige Dokumentation: [English README](README.en.md).

@@ -36,7 +36,7 @@ Plugin para **DeepSeek Harness (DSH)** que **sube automáticamente al inicio de 
 
 - **Proyectos activos arriba**: Usa la API nativa `workspaces.insertBefore` con movimientos mínimos (incluyendo carpetas padre en el modo `workspace-tree`).
 - **Conversaciones activas primero**: Mantiene los chats en ejecución, pendientes de respuesta y el chat actual al principio tanto en modo Actualizado como Manual, sin alterar las marcas de tiempo.
-- **Ajustes nativos y protección al arrastrar**: Configurable desde **Ajustes → Activos primero**; pausa el reordenamiento mientras arrastras elementos.
+- **Cero configuración y protección al arrastrar**: Sin página de ajustes adicional — funciona de inmediato manteniendo primero los chats fijados manualmente y pausando el reordenamiento al arrastrar.
 
 ## Instalación
 
@@ -45,7 +45,7 @@ git clone https://github.com/DDNdles/dsh-active-top.git
 cd dsh-active-top
 npm test
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.0.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.1.tgz
 ```
 
 En Desktop, instala el archivo `.tgz` desde **Ajustes → Plugins → Instalar desde archivo**. Más detalles en [English README](README.en.md).

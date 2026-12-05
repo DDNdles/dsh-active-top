@@ -80,5 +80,5 @@
   <rect x="454" y="246" width="72" height="22" rx="11" fill="#ECFDF5" stroke="#A7F3D0" />
   <text x="490" y="260" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9" fill="#047857">平铺同步</text>
   <rect x="534" y="246" width="76" height="22" rx="11" fill="#F8FAFC" stroke="#CBD5E1" />
-  <text x="572" y="260" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9" fill="#334155">原生设置页</text>
+  <text x="572" y="260" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9" fill="#334155">零配置即用</text>
 </svg>
