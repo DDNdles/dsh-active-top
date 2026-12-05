@@ -144,6 +144,6 @@ dsh-active-top/
 | `priorityMode` | `'runningFirst'` | 优先级策略：`runningFirst`（运行中优先）/ `currentFirst`（当前对话优先）/ `runningOnly`（仅运行中置顶） |
 | `autoExpandActive` | `true` | 活跃对话落在折叠项目内时自动展开一次（不与后续手动折叠对抗） |
 | `promoteCompleted` | `false` | 是否将后台刚完成且带绿点提醒的未读对话也排至闲置历史之前 |
-| `respectPinned` | `false` | 是否保持手动 Pin 会话位于活跃对话之前；默认 `false` 让活跃对话始终位于最前 |
+| `respectPinned` | `true` | 默认保持手动 Pin 会话位于活跃对话之前（Pin 区内活跃会话仍居最前）；关闭后活跃对话可排在闲置 Pin 之前 |
 
 </details>

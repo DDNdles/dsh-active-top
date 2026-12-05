@@ -24,7 +24,7 @@ window.__ModuleLoader__.load({
       priorityMode: 'runningFirst',
       autoExpandActive: true,
       promoteCompleted: false,
-      respectPinned: false,
+      respectPinned: true,
     });
 
     const UI_CSS = [

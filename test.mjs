@@ -127,7 +127,6 @@ test('sanitizeSettings applies defaults and rejects invalid values', () => {
     priorityMode: 'invalid',
     sortWorkspaces: false,
     promoteCompleted: true,
-    respectPinned: true,
   });
   assert.deepEqual(s, {
     enabled: true,
@@ -299,9 +298,8 @@ test('buildSidebarOrderCss outputs scoped flex rules, respects pinned toggle, bl
   assert.equal(cssDragging, '');
 });
 
-test('computeManualOrderUpdates promotes active sessions in manual mode without altering idle accounts', () => {
-  const updates = mod.computeManualOrderUpdates({
-    settings: { ...mod.DEFAULT_SETTINGS, respectPinned: false },
+test('computeManualOrderUpdates promotes active sessions in manual mode respecting default pinned-first and optional active-first', () => {
+  const baseArgs = {
     viewState: {
       orderBy: 'manual',
       sessionOrderByAccount: {
@@ -328,8 +326,24 @@ test('computeManualOrderUpdates promotes active sessions in manual mode without 
     pinnedSessionIds: ['s2'],
     archivedSet: new Set(),
     currentBlankId: undefined,
+  };
+
+  // Default (respectPinned: true): manually pinned s2 stays ahead of unpinned active s3.
+  const defaultUpdates = mod.computeManualOrderUpdates({
+    ...baseArgs,
+    settings: mod.DEFAULT_SETTINGS,
   });
-  assert.deepEqual(updates, {
+  assert.deepEqual(defaultUpdates, {
+    ws1: ['s2', 's3', 's1'],
+    __flat_session_order__: ['s2', 's3', 's1', 's4', 's5'],
+  });
+
+  // With respectPinned: false: active s3 floats ahead of idle pinned s2.
+  const activeFirstUpdates = mod.computeManualOrderUpdates({
+    ...baseArgs,
+    settings: { ...mod.DEFAULT_SETTINGS, respectPinned: false },
+  });
+  assert.deepEqual(activeFirstUpdates, {
     ws1: ['s3', 's2', 's1'],
     __flat_session_order__: ['s3', 's2', 's1', 's4', 's5'],
   });
