@@ -121,7 +121,7 @@ test('sanitizeSettings applies defaults and rejects invalid values', () => {
     enabled: true,
     sortWorkspaces: false,
     sortSessions: true,
-    priorityMode: 'runningFirst',
+    priorityMode: 'runningOnly',
     autoExpandActive: true,
     promoteCompleted: true,
     respectPinned: true,
@@ -162,8 +162,9 @@ test('classifySessionActivity respects running, subagents, pendingInteraction, c
   const res = mod.computeActiveSessions(list, workspaceSnap, statuses, mod.DEFAULT_SETTINGS, new Map());
   assert.deepEqual(
     res.activeList.map((x) => x.sessionId),
-    ['s3', 's4', 's1', 's2'],
+    ['s3', 's4', 's1'],
   );
+  assert.equal(res.activeMap.has('s2'), false, 'clicking/viewing an idle session must NOT promote it by default');
   assert.equal(res.activeMap.has('s5'), false, 'subagent origin excluded');
   assert.equal(res.activeMap.has('s6'), false, 'archived session excluded');
 });
@@ -211,6 +212,101 @@ test('priorityMode currentFirst vs runningOnly vs runningFirst', () => {
     new Map(),
   );
   assert.deepEqual(ro.activeList.map((x) => x.sessionId), ['running']);
+});
+
+test('default runningOnly never promotes on idle click and only promotes when session starts working (spinning)', async () => {
+  const storage = createMemoryStorage();
+  const doc = createFakeDocument();
+  const insertCalls = [];
+  let clock = 1000;
+
+  const sessionsObs = createObservable({
+    phase: 'ready',
+    ids: ['s1', 's2', 's3'],
+    byId: {
+      s1: { id: 's1', running: false, updatedAt: 100, retainedBy: {} },
+      s2: { id: 's2', running: false, updatedAt: 200, retainedBy: { mainView: 1 } },
+      s3: { id: 's3', running: false, updatedAt: 150, retainedBy: {} },
+    },
+    projectionsBySession: {},
+  });
+
+  const workspacesObs = createObservable({
+    phase: 'ready',
+    state: 'idle',
+    items: [
+      { workspaceId: 'ws1', path: '/a', sessionIds: ['s1'] },
+      { workspaceId: 'ws2', path: '/b', sessionIds: ['s2', 's3'] },
+    ],
+    archivedSessionIds: [],
+    pinnedSessionIds: [],
+  });
+
+  const statusObs = createObservable(new Map());
+
+  const ctx = {
+    sessions: { list: sessionsObs },
+    workspaces: {
+      list: workspacesObs,
+      async insertBefore(workspaceId, beforeWorkspaceId) {
+        insertCalls.push([workspaceId, beforeWorkspaceId]);
+        const items = [...workspacesObs.getSnapshot().items];
+        const idx = items.findIndex((w) => w.workspaceId === workspaceId);
+        const [moved] = items.splice(idx, 1);
+        const beforeIdx = items.findIndex((w) => w.workspaceId === beforeWorkspaceId);
+        items.splice(beforeIdx, 0, moved);
+        workspacesObs.set({ ...workspacesObs.getSnapshot(), items });
+      },
+    },
+    slots: { entriesOfSlot: () => [] },
+  };
+
+  const controller = mod.createController(ctx, {
+    storage,
+    document: doc,
+    debounceMs: 0,
+    now: () => (clock += 10),
+  });
+  // Simulate lazy Cordis scope injection of uiSession (absent on root ctx).
+  controller.setUiSession({ sessionStatus: statusObs });
+
+  // 1. Clicking/viewing idle s2 in ws2 must NOT promote ws2 or s2.
+  await controller.reconcileNow();
+  assert.deepEqual(insertCalls, [], 'clicking an idle session must not move its workspace');
+  assert.deepEqual(controller.getState().promotedSessions, []);
+  assert.equal(doc.getElementById('dsh-active-top/order-styles'), null);
+
+  // 2. s3 starts working (spinner via uiSession.sessionStatus) -> ws2 and s3 immediately float to top.
+  statusObs.set(new Map([['s3', { running: true }]]));
+  await controller.reconcileNow();
+  assert.deepEqual(insertCalls, [['ws2', 'ws1']], 'running session must promote its workspace');
+  assert.deepEqual(controller.getState().promotedSessions, ['s3']);
+
+  // 3. s1 ALSO starts working later -> s1 ranks above s3 (newer start).
+  //    Clicking s3 (making it mainView) must NOT reshuffle s3 ahead of s1!
+  statusObs.set(new Map([
+    ['s3', { running: true }],
+    ['s1', { running: true }],
+  ]));
+  await controller.reconcileNow();
+  assert.deepEqual(controller.getState().promotedSessions, ['s1', 's3']);
+
+  sessionsObs.set({
+    ...sessionsObs.getSnapshot(),
+    byId: {
+      ...sessionsObs.getSnapshot().byId,
+      s2: { id: 's2', running: false, updatedAt: 200, retainedBy: {} },
+      s3: { id: 's3', running: false, updatedAt: 150, retainedBy: { mainView: 1 } },
+    },
+  });
+  await controller.reconcileNow();
+  assert.deepEqual(
+    controller.getState().promotedSessions,
+    ['s1', 's3'],
+    'clicking another running session must not reshuffle running order',
+  );
+
+  controller.dispose();
 });
 
 test('planInsertBeforeMoves produces minimal moves and 0 moves when already sorted', () => {

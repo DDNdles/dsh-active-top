@@ -34,7 +34,7 @@
 </p>
 </div>
 
-An **automatic active-project and active-conversation floating plugin** for **DeepSeek Harness (DSH)**. It continuously watches running sessions, active subagents, pending approvals/questions, and current main-view focus to automatically float both the project containing active conversations and the active conversations themselves to the very top of the left sidebar across grouped, nested tree, and flat views.
+An **automatic active-project and active-conversation floating plugin** for **DeepSeek Harness (DSH)**. It continuously watches genuinely working sessions—running turns (spinner active), active subagents, and pending approvals/questions—to automatically float both the project containing working conversations and the working conversations themselves to the very top of the left sidebar across grouped, nested tree, and flat views, without reshuffling when you merely click an idle chat.
 
 <p align="center">
   <img alt="dsh-active-top sidebar preview" src="../../docs/preview.svg" width="100%" />
@@ -48,7 +48,7 @@ An **automatic active-project and active-conversation floating plugin** for **De
 
 | Layer | Core Components | Responsibilities |
 | --- | --- | --- |
-| **Activity Sensing** | `sessions.list` + `uiSession.sessionStatus` + `workspaces.list` | Aggregates live running status, running direct subagents, pending user interactions (`approval` / `plan-review` / `question`), main-view selection, and unread completion state |
+| **Activity Sensing** | `sessions.list` + `uiSession.sessionStatus` + `workspaces.list` | Aggregates live running status (spinning turns), running direct subagents, and pending user interactions (`approval` / `plan-review` / `question`); clicking an idle conversation never triggers promotion |
 | **Native Project Promotion** | `computePromotedWorkspaceOrder` + `planInsertBeforeMoves` + `workspaces.insertBefore` | Computes minimal prefix moves and lifts active workspaces via DSH's official `workspaces.insertBefore` API with host persistence and nested ancestor propagation in `workspace-tree` mode |
 | **Dual-Mode Session Float** | Scoped CSS Flex `order` + `viewStore.actions.syncSessionOrders` | Keeps active conversations first in both DSH's default Updated mode (without altering `updatedAt`) and Manual mode (syncing native view store state) across grouped, tree, and flat views |
 | **Zero-UI & Drag Guard** | Drag cooldown + permission checks + one-shot expand | Adds no settings tab or extra chrome; automatically pauses reordering while dragging and during the release cooldown |
@@ -67,7 +67,7 @@ An **automatic active-project and active-conversation floating plugin** for **De
 
 ### Install
 
-Download the latest `dsh-active-top-0.1.1.tgz` from [Releases](https://github.com/DDNdles/dsh-active-top/releases) or pack from source:
+Download the latest `dsh-active-top-0.1.2.tgz` from [Releases](https://github.com/DDNdles/dsh-active-top/releases) or pack from source:
 
 ```bash
 git clone https://github.com/DDNdles/dsh-active-top.git
@@ -79,7 +79,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **Option 1: CLI / Web profile**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.1.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.2.tgz
 ```
 
 **Option 2: Desktop client**
@@ -87,10 +87,10 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.1.tgz
 Install the `.tgz` via **Settings → Plugins → Install from file**, or run the bundled CLI after closing Desktop:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-active-top-0.1.1.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-active-top-0.1.2.tgz"
 ```
 
-Once enabled, auto-floating works immediately out of the box with **zero settings pages or extra configuration**: manually pinned chats stay first, running chats lead focused idle chats, collapsed active projects auto-expand once, and drags pause auto-sorting.
+Once enabled, auto-floating works immediately out of the box with **zero settings pages or extra configuration**: clicking an idle chat never shuffles your sidebar; only chats that start working (running spinner, active subagents, or awaiting input) float to the top, manually pinned chats stay first, collapsed active projects auto-expand once, and drags pause auto-sorting.
 
 <img alt="03" src="../assets/route-03.svg" width="100%" />
 
@@ -98,7 +98,7 @@ Once enabled, auto-floating works immediately out of the box with **zero setting
 
 | Feature | Surface | Highlights |
 | --- | --- | --- |
-| **Auto-float active projects** | Left sidebar projects | Lifts projects with running, awaiting-input, or focused chats to the top while keeping idle projects in their exact relative order |
+| **Auto-float active projects** | Left sidebar projects | Lifts projects only when a chat is actively working (running spinner, subagents, or awaiting input), leaving idle chats and projects in their exact relative order |
 | **Auto-float active chats** | Inside projects & flat list | Places active chats first in both Updated and Manual sort modes while preserving New Session placeholders and real timestamps |
 | **Tree ancestor promotion** | Nested `workspace-tree` view | Promotes both active child folders and their ancestor chain up to the root |
 | **One-shot auto-expand** | Collapsed active projects | Expands a collapsed project once on activation without fighting subsequent manual collapse |

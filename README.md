@@ -34,7 +34,7 @@
 </p>
 </div>
 
-面向 **DeepSeek Harness (DSH)** 的**活跃项目与活跃对话自动置顶插件**。实时感知正在运行的会话、子智能体执行、待审批/提问交互与当前主视图焦点，**全自动**将包含活跃对话的项目以及活跃对话本身平稳排序至左侧边栏最前；同时支持分组视图、项目树嵌套视图与平铺列表，**零额外界面、零配置开箱即用**。
+面向 **DeepSeek Harness (DSH)** 的**活跃项目与活跃对话自动置顶插件**。实时感知真正开始工作（运行转圈、子智能体执行、待审批/提问交互）的会话，**全自动**将包含运行中对话的项目以及该对话本身平稳排序至左侧边栏最前；仅点击查看闲置对话绝不误触重排，同时支持分组视图、项目树嵌套视图与平铺列表，**零额外界面、零配置开箱即用**。
 
 <p align="center">
   <img alt="活跃对话自动置顶界面预览" src="docs/preview.zh.svg" width="100%" />
@@ -48,7 +48,7 @@
 
 | 层级 | 核心组件 | 职责说明 |
 | --- | --- | --- |
-| **活跃信号感知** | `sessions.list` + `uiSession.sessionStatus` + `workspaces.list` | 实时聚合主会话运行状态、直属子智能体运行计数、待确认交互（`approval` / `plan-review` / `question`）、主视图焦点（`retainedBy.mainView`）与未读完成态 |
+| **活跃信号感知** | `sessions.list` + `uiSession.sessionStatus` + `workspaces.list` | 实时聚合主会话运行状态（转圈中）、直属子智能体运行计数与待确认交互（`approval` / `plan-review` / `question`），仅在会话真正开始工作时触发置顶，点击闲置对话不误触 |
 | **项目原生重排** | `computePromotedWorkspaceOrder` + `planInsertBeforeMoves` + `workspaces.insertBefore` | 计算最小前缀移动步数，通过 DSH 原生 `workspaces.insertBefore` 平滑上浮活跃项目并持久化到宿主；在 `workspace-tree` 嵌套树模式下同步上浮祖先路径 |
 | **对话双模置顶** | 作用域 CSS Flex `order` + `viewStore.actions.syncSessionOrders` | 在默认的「按更新时间」模式下通过精准作用域样式将活跃对话置顶而不污染 `updatedAt`；在「手动排序」模式下同步更新原生视图状态，全视图一致生效 |
 | **零 UI 与防冲突** | 拖拽防抖守卫 + 权限检查 + 单次展开记忆 | 不向设置页或侧边栏注入任何额外控件；拖拽侧边栏期间及落点冷却期内自动暂停重排，绝不与用户手动拖拽打架 |
@@ -67,7 +67,7 @@
 
 ### 安装插件
 
-可直接从 [Releases](https://github.com/DDNdles/dsh-active-top/releases) 下载最新 `dsh-active-top-0.1.1.tgz`，或从源码自行打包：
+可直接从 [Releases](https://github.com/DDNdles/dsh-active-top/releases) 下载最新 `dsh-active-top-0.1.2.tgz`，或从源码自行打包：
 
 ```bash
 git clone https://github.com/DDNdles/dsh-active-top.git
@@ -79,7 +79,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **方式一：CLI / Web profile 安装**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.1.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.2.tgz
 ```
 
 **方式二：Desktop 客户端安装**
@@ -87,11 +87,11 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.1.tgz
 在客户端 **设置 → 插件 → 从文件安装** 中选择 `.tgz` 包，或在客户端退出后使用内置 CLI 安装并重启：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-active-top-0.1.1.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-active-top-0.1.2.tgz"
 ```
 
 安装重启后即刻自动生效，**无需任何设置页或额外配置**：
-1. 在任意项目中发起对话或后台运行任务，对应项目与该活跃对话会自动平稳排到左侧边栏最前。
+1. 仅点击查看历史/闲置对话不会触发重排；当某个对话真正开始工作（出现运行转圈、子智能体执行或等待审批/提问）时，对应项目与该活跃对话会自动平稳排到左侧边栏最前。
 2. 手动 Pin 置顶的对话默认始终保持在最前面（Pin 区内活跃对话仍优先）；拖拽项目或对话期间自动暂停重排。
 
 <img alt="03" src=".github/assets/route-03.svg" width="100%" />
@@ -100,7 +100,7 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.1.tgz
 
 | 界面 / 能力 | 位置 | 特性说明 |
 | --- | --- | --- |
-| **活跃项目自动置顶** | 左侧边栏项目列表 | 正在运行、等待审批/提问或当前打开对话的项目自动上浮至最前；所有闲置项目严格保持原有相对顺序 |
+| **活跃项目自动置顶** | 左侧边栏项目列表 | 仅当项目内有正在工作（运行转圈、子智能体运行或待审批/提问）的对话时自动上浮至最前；点击闲置对话不误触，闲置项目严格保持原有相对顺序 |
 | **活跃对话自动最前** | 项目分组内 / 平铺列表 | 活跃对话自动排在所属项目与平铺列表的最前，同时保留新对话占位行与真实相对时间显示 |
 | **项目树祖先联动** | 左侧边栏树形视图 | 在 `workspace-tree` 嵌套项目模式下，子目录项目活跃时自动连带其祖先目录同步浮至同级最前 |
 | **一次性自动展开** | 折叠中的活跃项目 | 活跃对话出现在已折叠项目中时自动展开一次，方便立即查看；若用户随后再次手动折叠则不再反复打扰 |
@@ -129,7 +129,7 @@ dsh-active-top/
 ├── icon.svg                  # 64×64 极简线框蓝活跃置顶图标
 ├── locale/                   # 8 门 DSH 界面语言包（zh / en / ja / de / es / fr / pt / ru）
 ├── docs/                     # DSH 插件详情页文档与矢量预览图（DETAIL.zh.md / DETAIL.md / preview*.svg）
-├── test.mjs                  # 零依赖 Node 单元测试与集成测试（12 项覆盖核心排序、CSS、手动模式与生命周期）
+├── test.mjs                  # 零依赖 Node 单元测试与集成测试（13 项覆盖运行中判定、排序、CSS、手动模式与生命周期）
 └── package.json              # DSH bundle 元数据
 ```
 
@@ -141,7 +141,7 @@ dsh-active-top/
 | `enabled` | `true` | 自动置顶总开关；关闭后立即清除排序样式并暂停监听 |
 | `sortWorkspaces` | `true` | 通过原生 `workspaces.insertBefore` 将活跃项目自动排至最前 |
 | `sortSessions` | `true` | 将活跃对话自动排至所属项目内及平铺列表最前 |
-| `priorityMode` | `'runningFirst'` | 优先级策略：`runningFirst`（运行中优先）/ `currentFirst`（当前对话优先）/ `runningOnly`（仅运行中置顶） |
+| `priorityMode` | `'runningOnly'` | 优先级策略：`runningOnly`（默认：仅真正工作/运行中置顶，点击闲置对话不重排）/ `runningFirst`（运行中优先，次选当前焦点）/ `currentFirst`（当前对话优先） |
 | `autoExpandActive` | `true` | 活跃对话落在折叠项目内时自动展开一次（不与后续手动折叠对抗） |
 | `promoteCompleted` | `false` | 是否将后台刚完成且带绿点提醒的未读对话也排至闲置历史之前 |
 | `respectPinned` | `true` | 默认保持手动 Pin 会话位于活跃对话之前（Pin 区内活跃会话仍居最前）；关闭后活跃对话可排在闲置 Pin 之前 |

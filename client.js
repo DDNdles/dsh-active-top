@@ -2,21 +2,21 @@ window.__ModuleLoader__.load({
   id: 'dsh-active-top',
   factory() {
     const PLUGIN_ID = 'dsh-active-top';
-    const STORAGE_KEY = 'dsh-active-top.settings.v1';
+    const STORAGE_KEY = 'dsh-active-top.settings.v2';
     const ORDER_STYLE_ID = 'dsh-active-top/order-styles';
     const FLAT_SESSION_ORDER_KEY = '__flat_session_order__';
     const UNGROUPED_KEY = '';
     const DEFAULT_DEBOUNCE_MS = 120;
     const DRAG_COOLDOWN_MS = 800;
 
-    const PRIORITY_MODES = ['runningFirst', 'currentFirst', 'runningOnly'];
+    const PRIORITY_MODES = ['runningOnly', 'runningFirst', 'currentFirst'];
     const VALID_PENDING_KINDS = new Set(['approval', 'plan-review', 'question']);
 
     const DEFAULT_SETTINGS = Object.freeze({
       enabled: true,
       sortWorkspaces: true,
       sortSessions: true,
-      priorityMode: 'runningFirst',
+      priorityMode: 'runningOnly',
       autoExpandActive: true,
       promoteCompleted: false,
       respectPinned: true,
@@ -162,16 +162,7 @@ window.__ModuleLoader__.load({
           tier = 3;
           subTier = 0;
         }
-      } else if (settings.priorityMode === 'runningOnly') {
-        if (isLive) {
-          tier = 1;
-          subTier = isCurrent ? 0 : (pendingInteraction ? 1 : 2);
-        } else if (settings.promoteCompleted && isCompletedUnread) {
-          tier = 2;
-          subTier = 0;
-        }
-      } else {
-        // runningFirst (default)
+      } else if (settings.priorityMode === 'runningFirst') {
         if (isLive) {
           tier = 1;
           subTier = isCurrent ? 0 : (pendingInteraction ? 1 : 2);
@@ -180,6 +171,15 @@ window.__ModuleLoader__.load({
           subTier = 0;
         } else if (settings.promoteCompleted && isCompletedUnread) {
           tier = 3;
+          subTier = 0;
+        }
+      } else {
+        // runningOnly (default): promote only sessions actively working (spinning / running subagents / awaiting decision)
+        if (isLive) {
+          tier = 1;
+          subTier = pendingInteraction ? 0 : 1;
+        } else if (settings.promoteCompleted && isCompletedUnread) {
+          tier = 2;
           subTier = 0;
         }
       }
@@ -611,9 +611,16 @@ window.__ModuleLoader__.load({
         return true;
       };
 
+      let uiSessionRef = ctx?.uiSession ?? null;
+
+      const setUiSession = (nextUiSession) => {
+        uiSessionRef = nextUiSession ?? ctx?.uiSession ?? null;
+      };
+
       const getStatuses = () => {
         try {
-          return ctx?.uiSession?.sessionStatus?.getSnapshot?.() ?? new Map();
+          const uiSession = uiSessionRef ?? ctx?.uiSession;
+          return uiSession?.sessionStatus?.getSnapshot?.() ?? new Map();
         } catch {
           return new Map();
         }
@@ -624,7 +631,9 @@ window.__ModuleLoader__.load({
         const byId = list?.byId ?? {};
         const mainId = getMainSessionId(list);
         if (mainId && mainId !== prevMainSessionId) {
-          observedActiveAt.set(mainId, now);
+          if (settings.priorityMode !== 'runningOnly') {
+            observedActiveAt.set(mainId, now);
+          }
           prevMainSessionId = mainId;
         }
         const currentLive = new Set();
@@ -893,6 +902,7 @@ window.__ModuleLoader__.load({
         updateSettings,
         resetSettings,
         getState,
+        setUiSession,
         scheduleReconcile,
         reconcileNow,
         handleDragStart,
@@ -964,11 +974,17 @@ window.__ModuleLoader__.load({
 
       const attachSessionStatus = (scope) => {
         scope.effect(() => {
-          if (typeof scope.uiSession?.sessionStatus?.subscribe !== 'function') return undefined;
+          controller.setUiSession(scope.uiSession);
+          if (typeof scope.uiSession?.sessionStatus?.subscribe !== 'function') {
+            return () => {
+              controller.setUiSession(null);
+            };
+          }
           const unsub = scope.uiSession.sessionStatus.subscribe(() => controller.scheduleReconcile());
           controller.scheduleReconcile();
           return () => {
             if (typeof unsub === 'function') unsub();
+            controller.setUiSession(null);
           };
         }, 'dsh-active-top: uiSession status');
       };
