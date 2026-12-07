@@ -67,7 +67,7 @@ An **automatic active-project and active-conversation floating plugin** for **De
 
 ### Install
 
-Download the latest `dsh-active-top-0.1.2.tgz` from [Releases](https://github.com/DDNdles/dsh-active-top/releases) or pack from source:
+Download the latest `dsh-active-top-0.1.3.tgz` from [Releases](https://github.com/DDNdles/dsh-active-top/releases) or pack from source:
 
 ```bash
 git clone https://github.com/DDNdles/dsh-active-top.git
@@ -79,7 +79,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **Option 1: CLI / Web profile**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.2.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.3.tgz
 ```
 
 **Option 2: Desktop client**
@@ -87,7 +87,7 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.2.tgz
 Install the `.tgz` via **Settings → Plugins → Install from file**, or run the bundled CLI after closing Desktop:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-active-top-0.1.2.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-active-top-0.1.3.tgz"
 ```
 
 Once enabled, auto-floating works immediately out of the box with **zero settings pages or extra configuration**: clicking an idle chat never shuffles your sidebar; only chats that start working (running spinner, active subagents, or awaiting input) float to the top, manually pinned chats stay first, collapsed active projects auto-expand once, and drags pause auto-sorting.

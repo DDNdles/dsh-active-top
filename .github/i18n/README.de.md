@@ -45,7 +45,7 @@ git clone https://github.com/DDNdles/dsh-active-top.git
 cd dsh-active-top
 npm test
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.2.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.3.tgz
 ```
 
 Im Desktop-Client über **Einstellungen → Plugins → Aus Datei installieren** einbinden. Vollständige Dokumentation: [English README](README.en.md).

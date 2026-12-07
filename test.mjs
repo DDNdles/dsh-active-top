@@ -586,6 +586,89 @@ test('apply() runs zero-UI (no settings slots), exposes global bridge, and clean
   assert.equal(globalThis.__DSH_ACTIVE_TOP__, undefined);
 });
 
+test('apply() works under strict Cordis Proxy that throws on un-injected service access', async () => {
+  const effects = [];
+  const insertCalls = [];
+  const pendingInjects = new Map();
+  const sessionsObs = createObservable({
+    phase: 'ready',
+    ids: ['s1', 's2'],
+    byId: {
+      s1: { id: 's1', running: false, updatedAt: 100, retainedBy: {} },
+      s2: { id: 's2', running: false, updatedAt: 200, retainedBy: {} },
+    },
+    projectionsBySession: {},
+  });
+  const workspacesObs = createObservable({
+    phase: 'ready',
+    state: 'idle',
+    items: [
+      { workspaceId: 'ws1', path: '/a', sessionIds: ['s1'] },
+      { workspaceId: 'ws2', path: '/b', sessionIds: ['s2'] },
+    ],
+    archivedSessionIds: [],
+    pinnedSessionIds: [],
+  });
+  const statusObs = createObservable(new Map());
+  const services = {
+    sessions: { list: sessionsObs },
+    workspaces: {
+      list: workspacesObs,
+      async insertBefore(workspaceId, beforeWorkspaceId) {
+        insertCalls.push([workspaceId, beforeWorkspaceId]);
+      },
+    },
+    slots: { entriesOfSlot: () => [], subscribe: () => () => {} },
+    uiSession: { sessionStatus: statusObs },
+    remoteAccess: { source: () => ({ getSnapshot: () => true }) },
+  };
+
+  function makeStrictScope(injectedNames, activeServices = new Set(['sessions', 'workspaces', 'slots'])) {
+    const allowed = new Set([...injectedNames, 'effect', 'inject', 'get']);
+    const target = {
+      effect(fn) {
+        const cleanup = fn();
+        if (typeof cleanup === 'function') effects.push(cleanup);
+        return () => {};
+      },
+      inject(deps, fn) {
+        for (const dep of deps) {
+          pendingInjects.set(dep, () => fn(makeStrictScope([...injectedNames, ...deps], new Set([...activeServices, ...deps]))));
+        }
+      },
+      get(name) {
+        return activeServices.has(name) ? services[name] : undefined;
+      },
+    };
+    return new Proxy(target, {
+      get(obj, prop) {
+        if (typeof prop === 'symbol') return obj[prop];
+        if (prop in obj) return obj[prop];
+        if (allowed.has(prop)) return services[prop];
+        throw new Error(`cannot get property "${prop}" without inject`);
+      },
+    });
+  }
+
+  const rootCtx = makeStrictScope(mod.inject);
+  // Must NOT throw "cannot get property 'uiSession' without inject" during apply() or reconcile!
+  mod.apply(rootCtx);
+  await globalThis.__DSH_ACTIVE_TOP__.reconcileNow();
+  assert.deepEqual(insertCalls, []);
+
+  // Now simulate Cordis resolving lazy uiSession & remoteAccess injections later.
+  pendingInjects.get('uiSession')?.();
+  pendingInjects.get('remoteAccess')?.();
+
+  statusObs.set(new Map([['s2', { running: true }]]));
+  await globalThis.__DSH_ACTIVE_TOP__.reconcileNow();
+  assert.deepEqual(insertCalls, [['ws2', 'ws1']]);
+
+  // Dispose must also never touch un-injected ctx.uiSession / ctx.remoteAccess.
+  for (const fn of effects) fn();
+  assert.equal(globalThis.__DSH_ACTIVE_TOP__, undefined);
+});
+
 test('manifest, 8 locale json files, icon.svg, cordis.patch.yml, and docs exist and are valid', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'dsh-active-top');

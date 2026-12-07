@@ -567,6 +567,22 @@ window.__ModuleLoader__.load({
       if (el && el.parentNode) el.parentNode.removeChild(el);
     }
 
+    function getOptionalService(ctx, name) {
+      if (!ctx) return undefined;
+      if (typeof ctx.get === 'function') {
+        try {
+          return ctx.get(name);
+        } catch {
+          return undefined;
+        }
+      }
+      try {
+        return ctx[name];
+      } catch {
+        return undefined;
+      }
+    }
+
     function createController(ctx, options) {
       const storage =
         options?.storage ??
@@ -599,9 +615,21 @@ window.__ModuleLoader__.load({
       let prevMainSessionId;
       const autoExpandedSignature = new Map();
 
+      let uiSessionRef = getOptionalService(ctx, 'uiSession') ?? null;
+      let remoteAccessRef = getOptionalService(ctx, 'remoteAccess') ?? null;
+
+      const setUiSession = (nextUiSession) => {
+        uiSessionRef = nextUiSession ?? null;
+      };
+
+      const setRemoteAccess = (nextRemoteAccess) => {
+        remoteAccessRef = nextRemoteAccess ?? null;
+      };
+
       const canReorderWorkspace = (workspaceId) => {
         try {
-          const access = ctx?.remoteAccess?.source?.('workspace', workspaceId, 'workspace/insertBefore');
+          const remoteAccess = remoteAccessRef ?? getOptionalService(ctx, 'remoteAccess');
+          const access = remoteAccess?.source?.('workspace', workspaceId, 'workspace/insertBefore');
           if (access && typeof access.getSnapshot === 'function') {
             return access.getSnapshot() !== false;
           }
@@ -611,15 +639,9 @@ window.__ModuleLoader__.load({
         return true;
       };
 
-      let uiSessionRef = ctx?.uiSession ?? null;
-
-      const setUiSession = (nextUiSession) => {
-        uiSessionRef = nextUiSession ?? ctx?.uiSession ?? null;
-      };
-
       const getStatuses = () => {
         try {
-          const uiSession = uiSessionRef ?? ctx?.uiSession;
+          const uiSession = uiSessionRef ?? getOptionalService(ctx, 'uiSession');
           return uiSession?.sessionStatus?.getSnapshot?.() ?? new Map();
         } catch {
           return new Map();
@@ -903,6 +925,7 @@ window.__ModuleLoader__.load({
         resetSettings,
         getState,
         setUiSession,
+        setRemoteAccess,
         scheduleReconcile,
         reconcileNow,
         handleDragStart,
@@ -989,10 +1012,21 @@ window.__ModuleLoader__.load({
         }, 'dsh-active-top: uiSession status');
       };
 
+      const attachRemoteAccess = (scope) => {
+        scope.effect(() => {
+          controller.setRemoteAccess(scope.remoteAccess);
+          return () => {
+            controller.setRemoteAccess(null);
+          };
+        }, 'dsh-active-top: remoteAccess');
+      };
+
       if (typeof ctx.inject === 'function') {
         ctx.inject(['uiSession'], attachSessionStatus);
-      } else if (ctx.uiSession) {
-        attachSessionStatus(ctx);
+        ctx.inject(['remoteAccess'], attachRemoteAccess);
+      } else {
+        if (getOptionalService(ctx, 'uiSession')) attachSessionStatus(ctx);
+        if (getOptionalService(ctx, 'remoteAccess')) attachRemoteAccess(ctx);
       }
 
       const bridge = {

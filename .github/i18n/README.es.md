@@ -45,7 +45,7 @@ git clone https://github.com/DDNdles/dsh-active-top.git
 cd dsh-active-top
 npm test
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.2.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.3.tgz
 ```
 
 En Desktop, instala el archivo `.tgz` desde **Ajustes → Plugins → Instalar desde archivo**. Más detalles en [English README](README.en.md).

@@ -67,7 +67,7 @@
 
 ### 安装插件
 
-可直接从 [Releases](https://github.com/DDNdles/dsh-active-top/releases) 下载最新 `dsh-active-top-0.1.2.tgz`，或从源码自行打包：
+可直接从 [Releases](https://github.com/DDNdles/dsh-active-top/releases) 下载最新 `dsh-active-top-0.1.3.tgz`，或从源码自行打包：
 
 ```bash
 git clone https://github.com/DDNdles/dsh-active-top.git
@@ -79,7 +79,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **方式一：CLI / Web profile 安装**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.2.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.3.tgz
 ```
 
 **方式二：Desktop 客户端安装**
@@ -87,7 +87,7 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-active-top-0.1.2.tgz
 在客户端 **设置 → 插件 → 从文件安装** 中选择 `.tgz` 包，或在客户端退出后使用内置 CLI 安装并重启：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-active-top-0.1.2.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-active-top-0.1.3.tgz"
 ```
 
 安装重启后即刻自动生效，**无需任何设置页或额外配置**：
